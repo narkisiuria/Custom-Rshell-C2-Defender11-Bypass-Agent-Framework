@@ -1,4 +1,4 @@
-# Custom Rshell C2 & Defender11 Bypass Framework With C/C++
+# Custom Rshell C2 Defender11 Bypass Framework With C/C++
 
 An end-to-end, custom Command & Control (C2) framework built from scratch. This repository combines a custom C++ C2 Agent with a C-based Windows 11 Defender Bypass loader.
 
