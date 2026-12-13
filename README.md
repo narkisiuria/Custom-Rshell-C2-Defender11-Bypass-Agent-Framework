@@ -4,6 +4,12 @@ An end-to-end, custom Command & Control (C2) framework built from scratch. This 
 
 The goal of this project is to understand the full malware lifecycle: from weaponization and AV evasion to post-exploitation and command execution.
 
+## 📸 Proof of Concept
+
+Below is a demonstration of the C2 Agent running on a fully updated **Windows 11 Home** host with **Real-Time Protection**, **Tamper Protection**, and the **Firewall** all enabled. The payload successfully connects back to Kali, spawns an elevated interactive shell, and executes the custom `sysinfo` module.
+
+<img width="1987" height="861" alt="image" src="https://github.com/user-attachments/assets/91ce87e8-3bea-4273-a9db-093aaec5e67b" />
+
 ## 🏗️ Architecture
 
 The framework is split into two main components:
