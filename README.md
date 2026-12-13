@@ -1,49 +1,64 @@
-# Custom Rshell C2 Agent Framework
+# Custom Reverse Shell C2 Agent And Defender11 Bypass Framework Written With C/C++
 
-A custom C++ Command & Control (C2) agent built entirely from scratch. This project serves as the post-exploitation payload designed to be delivered by the **Custom Win11 Defender Bypass Research Lab Pipeline**, replacing standard Meterpreter shells with a custom, modular implant.
+An end-to-end, custom Command & Control (C2) framework built from scratch. This repository combines a custom C++ C2 Agent with a C-based Windows 11 Defender Bypass loader.
+
+The goal of this project is to understand the full malware lifecycle: from weaponization and AV evasion to post-exploitation and command execution.
+
+## 📸 Proof of Concept
+
+Below is a demonstration of the C2 Agent running on a fully updated **Windows 11 Home** host with **Real-Time Protection**, **Tamper Protection**, and the **Firewall** all enabled. The payload successfully connects back to Kali, spawns an elevated interactive shell, and executes the custom `sysinfo` module.
+
+<img width="1987" height="861" alt="image" src="https://github.com/user-attachments/assets/91ce87e8-3bea-4273-a9db-093aaec5e67b" />
 
 ## 🏗️ Architecture
 
-The full attack chain consists of two separate repositories:
-1. **The Evader (Win11 Bypass Pipeline):** A C Loader that handles AMSI bypassing, XOR decryption, and process injection into a target process.
-2. **The Agent (This Repo):** A custom C++ executable that establishes a raw TCP connection back to the attacker, providing a fully interactive command prompt.
+The framework is split into two main components:
+
+1. **The Evader (C Loader):** 
+   - Handles AMSI bypassing.
+   - XOR decrypts the payload in memory.
+   - Injects the payload into a target process (e.g., `explorer.exe`) using `VirtualAllocEx` and `CreateRemoteThread` to evade Defender's static and behavioral analysis.
+   
+2. **The Agent (C++ Payload):**
+   - A custom C2 implant delivered by the loader.
+   - Establishes a raw TCP connection back to the attacker.
+   - Provides an interactive command prompt to execute post-exploitation modules.
 
 ## 🚀 Current Features
 
-- [x] **Raw Socket Connection:** Connects back to a Kali listener over TCP.
-- [x] **Stateful Navigation:** Manually handles `cd` commands so directory changes persist across the session.
-- [x] **Dynamic Prompt:** Uses `GetCurrentDirectoryA()` to send a realistic PowerShell-style prompt (`PS C:\...>`) back to the attacker.
-- [x] **Command Execution:** Uses `_popen()` to execute native Windows commands and capture the output.
+- [x] **Raw Socket Connection:** Connects back to a Kali listener.
+- [x] **Interactive Shell:** Dynamic prompt (`PS C:\...>`) with stateful navigation (`cd`).
+- [x] **`sysinfo`:** Gathers Hostname, Username, Domain (or Workgroup), Admin status, and exact Windows Build version (bypassing API deprecation lies via `RtlGetVersion`).
 - [x] **`persist`:** Copies the agent to the Windows Startup folder (`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`) for persistence across reboots.
-- [x] **`popup`:** Spawns a MessageBox on the victim's screen with custom text sent from the attacker.
-- [x] **`exit`:** Gracefully terminates the socket and kills the agent.
+- [x] **`popup`:** Spawns a custom MessageBox on the victim's screen.
+- [x] **`popflood`:** A multi-threaded GUI flood that spawns popups at random screen coordinates (with a safety cap to prevent thread exhaustion).
+- [x] **C2 Banner:** Color-coded ANSI banner and command panel displayed upon connection.
 
 ## 🛠️ Usage
 
 ### 1. Compile the Agent
 Using MinGW on Windows:
 ```powershell
-g++ client.cpp -o client.exe -lws2_32 -static
+g++ agent/client.cpp -o agent/client.exe -lws2_32 -static
 ```
 
-2. Start the Listener
-On your Kali machine:
+### 2. Start the Listener
+On your Kali machine, start a raw listener (using rlwrap for arrow-key support):
 
 ```bash
 rlwrap nc -lvnp 5555
 ```
 
-3. Execute
-Run client.exe on the target machine. You will be greeted with a dynamic command prompt.
+### 3. Weaponize & Deliver (The Evader)
+(In Progress) The C2 Agent is currently executed as a standalone .exe. The next phase involves converting client.exe to raw shellcode (using Donut), encrypting it via the existing Python scripts, and delivering it through the C Loader.
 
-🗺️ Roadmap
-□ Error Flood: A command to spam the victim's screen with error messages.
-□ BSOD Trigger: Attempt to trigger a Blue Screen of Death (requires admin privileges).
-□ Screenshot: Capture the victim's screen using the Windows GDI API.
-□ RDP Setup: Automatically enable RDP and firewall rules for xfreerdp access.
+### 🗺️ Roadmap
+□ Weaponization: Integrate the C++ agent into the C Loader pipeline (PE to Shellcode).
+□ Screenshot: Capture the victim's screen using the GDI API.
+□ RDP/VNC Setup: Remotely enable remote access protocols.
 □ Live Feed: Stream webcam or screen data back to Kali.
 □ Virus Replication: Basic spreading/dropping logic.
-□ Weaponization (Final Boss): Convert client.exe to raw shellcode using Donut, encrypt it, and deliver it via the C Loader.
+□ BSOD Trigger: Attempt to trigger a system crash (requires admin privileges).
 
-⚠️ Disclaimer
-This project is for educational and authorized testing purposes only. It was built to understand Windows API networking, process execution, and C2 architecture. Do not use against systems you do not own or have explicit permission to test.
+### ⚠️ Disclaimer
+This project is for educational and authorized testing purposes only. It was built to understand Windows API networking, process execution, AV evasion, and C2 architecture. Do not use against systems you do not own or have explicit permission to test.
