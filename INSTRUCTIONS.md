@@ -2,7 +2,7 @@
 
 This guide covers how to compile, deploy, and interact with the custom C++ C2 Agent directly. 
 
-*(Note: This does not cover the Defender evasion loader pipeline yet. This is for testing the raw payload).*
+*(Note: This does not cover the Defender evasion loader pipeline yet. This is for testing the raw payload & agent).*
 
 ## 📋 Dependencies 
 
@@ -12,6 +12,17 @@ This guide covers how to compile, deploy, and interact with the custom C++ C2 Ag
 - **Network:** Both machines must be able to ping each other (e.g., Host-Only or Bridged adapter in a VM).
 
 ---
+
+## 📥 Step 0: Clone the Repository
+
+First, clone this repository to your local machine:
+
+```bash
+git clone https://github.com/narkisiuria/Custom-Rshell-C2-Defender11-Bypass-Agent-Framework.git
+```
+```bash
+cd Custom-Rshell-C2-Defender11-Bypass-Agent-Framework
+```
 
 ## 🛠️ Step 1: Configure the Agent
 
