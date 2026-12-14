@@ -8,7 +8,7 @@ The goal of this project is to understand the full malware lifecycle: from weapo
 
 Below is a demonstration of the C2 Agent running on a fully updated **Windows 11 Home** host with **Real-Time Protection**, **Tamper Protection**, and the **Firewall** all enabled. The payload successfully connects back to Kali, spawns an elevated interactive shell, and executes the custom `sysinfo` module.
 
-<img width="1987" height="861" alt="image" src="https://github.com/user-attachments/assets/91ce87e8-3bea-4273-a9db-093aaec5e67b" />
+<img width="1967" height="837" alt="Screenshot 2026-12-13 200502" src="https://github.com/user-attachments/assets/a8241b4e-f68e-45c4-a61e-8a43475814a5" />
 
 ## 🏗️ Architecture
 
