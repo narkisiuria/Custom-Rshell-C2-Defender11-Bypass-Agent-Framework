@@ -1,5 +1,12 @@
 # Custom Reverse Shell C2 Agent And Defender11 Bypass Framework Written With C/C++
 
+![C++](https://img.shields.io/badge/Language-C%2B%2B-blue)
+![C](https://img.shields.io/badge/Language-C-lightgrey)
+![Python](https://img.shields.io/badge/Language-Python-yellow)
+![Platform](https://img.shields.io/badge/Platform-Windows%2011-red)
+![Category](https://img.shields.io/badge/Category-Red%20Team%20%2F%20C2-critical)
+![Status](https://img.shields.io/badge/Status-Active-brightgreen)
+
 An end-to-end, custom Command & Control (C2) framework built from scratch. This repository combines a custom C++ C2 Agent with a C-based Windows 11 Defender Bypass loader.
 
 The goal of this project is to understand the full malware lifecycle: from weaponization and AV evasion to post-exploitation and command execution.
