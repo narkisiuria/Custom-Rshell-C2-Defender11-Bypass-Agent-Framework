@@ -1,7 +1,3 @@
----
-
-### `INSTRUCTIONS.md`
-
 # C2 Agent Instructions (Standalone Stage)
 
 This guide covers configuring, compiling, and operating the custom C++ C2 Agent in standalone mode, plus exfiltrating files back to Kali.
