@@ -15,7 +15,7 @@ The goal of this project is to understand the full malware lifecycle: from low-l
 
 ## 📸 Proof of Concept
 
-Below is a demonstration of the C2 Agent running on a fully updated **Windows 11 Home** host with **Real-Time Protection**, **Tamper Protection**, and the **Firewall** enabled. The agent connects back to Kali, spawns an interactive shell, and runs the custom `sysinfo` and `screenshot` modules.
+Below is a demonstration of the C2 Agent running on a fully updated **Windows 11 Home** host with **Real-Time Protection**, **Tamper Protection**, and the **Firewall** enabled. The agent connects back to Kali, spawns an interactive shell, and runs custom modules.
 
 <img width="1967" height="837" alt="Screenshot 2026-12-13 200502" src="https://github.com/user-attachments/assets/a8241b4e-f68e-45c4-a61e-8a43475814a5" />
 
@@ -23,13 +23,12 @@ Below is a demonstration of the C2 Agent running on a fully updated **Windows 11
 
 ## 🏗️ Architecture
 
-The framework is split into two main components:
-
 1. **The Agent (C++ Payload):**
-   - A custom implant built directly against the Windows API (`winsock2`, `windows.h`, `gdi32`, `urlmon`, `user32`).
+   - Built directly against the Windows API (`winsock2`, `windows.h`, `gdi32`, `urlmon`, `user32`, `advapi32`).
    - Establishes a raw TCP connection back to the operator and provides a stateful shell with custom post-exploitation modules.
+   - Paired with a binary-safe Python listener (`listener.py`) that supports `FILE_START` transfers for exfiltrated files.
 
-2. **The Evader (C Loader — Stage 2):**
+2. **The Evader (C Loader : Stage 2):**
    - Handles AMSI patching, XOR decryption (`0xB5`), and process injection into `explorer.exe` via `VirtualAllocEx` + `WriteProcessMemory` + `CreateRemoteThread`.
    - Converts the agent to raw shellcode via Donut for memory-only execution.
 
@@ -37,19 +36,22 @@ The framework is split into two main components:
 
 ## 🚀 Current Features
 
-- [x] **Interactive Reverse Shell:** Raw TCP connection with dynamic directory prompt (`PS C:\...>`).
+- [x] **Interactive Reverse Shell:** Raw TCP connection with dynamic directory prompt (`C:\...>`).
 - [x] **Stateful Navigation:** Manually handles `cd` via `SetCurrentDirectoryA()`.
-- [x] **`sysinfo`:** Hostname, Username, Domain (or `None`), OS build (`RtlGetVersion` for accurate Win10/Win11 detection), Admin status.
-- [x] **`persist`:** Copies `client.exe` to the user's Windows Startup folder.
+- [x] **`sysinfo`:** Hostname, Username, Domain, OS build (`RtlGetVersion` for Win10/11 detection), Admin status.
+- [x] **`persist`:** Copies `client.exe` to the Windows Startup folder.
+- [x] **`rg_persist`:** Adds a Registry Run key (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`) for persistence.
 - [x] **`popup <msg>`:** Displays a MessageBox on the victim screen.
 - [x] **`popflood <msg> <count>`:** Multi-threaded popup flood across randomized screen coordinates.
-- [x] **`download <url> <dest>`:** Downloads a remote file to the target via `URLDownloadToFileA`.
-- [x] **`screenshot [path]`:** Captures the full screen via GDI (`BitBlt` / `GetDIBits`), writes a 24-bit BMP, and streams it back to Kali.
+- [x] **`download <url> <dest>`:** Downloads a remote file via `URLDownloadToFileA`.
+- [x] **`screenshot [path]`:** Full-screen capture via GDI (`BitBlt` / `GetDIBits`), 24-bit BMP, streamed back over the socket.
 - [x] **`getclipboard`:** Reads and exfiltrates current clipboard text via `OpenClipboard` / `GetClipboardData`.
-- [x] **`kill <pid>`:** Terminates a target process with full `OpenProcess`/`TerminateProcess` error handling (`5` / `87`).
-- [x] **`show cmd`:** Re-displays the command panel in-session.
+- [x] **`kill <pid>`:** Terminates a process with `OpenProcess` / `TerminateProcess` and full error handling (`5` / `87`).
+- [x] **`wifi`:** Enumerates saved Wi-Fi profiles and extracts plaintext PSKs (`netsh wlan show profile name="..." key=clear`), formatted as a table.
+- [x] **`histenum`:** Scans PowerShell `PSReadLine` history for sensitive keywords (passwords, tokens, API keys, ssh, env, etc.) and sends the matched lines back.
+- [x] **`show cmd`:** Re-displays the command panel via a single `returnCommandPannel()` source.
 - [x] **`exit`:** Gracefully closes the socket and exits.
-- [x] **Color-Coded C2 Banner & Custom Listener:** `listener.py` supports both interactive text and binary `FILE_START` exfiltration.
+- [x] **Color-Coded C2 Banner & Custom Listener:** ANSI panel, binary-safe `FILE_START` exfil.
 
 ---
 
@@ -63,26 +65,42 @@ cd Custom-Rshell-C2-Defender11-Bypass-Agent-Framework
 
 ### 2. Compile the Agent (Windows)
 ```powershell
-g++ agent/code/client.cpp -o agent/code/client.exe -lws2_32 -lurlmon -lgdi32 -luser32 -static
+g++ client.cpp -o client.exe -lws2_32 -lurlmon -lgdi32 -luser32 -ladvapi32 -static
 ```
 
+Required libraries:
+
+-lws2_32 — Winsock networking
+
+-lurlmon — URLDownloadToFileA (download)
+
+-lgdi32 — GDI (screenshot)
+
+-luser32 — clipboard, MessageBox (getclipboard, popup)
+
+-ladvapi32 — Registry APIs (rg_persist)
+
+-static — standalone executable
+
 ### 3. Start the Listener (Kali)
+Use listener.py instead of raw nc so binary transfers (screenshots) don't corrupt the terminal:
+
 ```bash
 python3 listener.py
 ```
 
-### 4. Run the Agent (Windows)
+4. Run the Agent (Windows)
 ```powershell
 .\client.exe
 ```
 
-See INSTRUCTIONS.md for full setup, commands, and argument reference.
+See INSTRUCTIONS.md for full setup, command reference, and argument examples.
 
-### 🗺️ Roadmap
-□ upload <local> <remote>: Push files from Kali to target.
-□ ps / Process Enumeration: List running processes with PIDs.
-□ Keylogger / Live Screen Stream.
+## 🗺️ Roadmap
+□ lockkeys: Global keyboard hook (WH_KEYBOARD_LL) blocking all keys incl. Alt+F4.
+□ creds / filesystem grep: Targeted credential hunting (.env, web.config, etc.).
+□ Live screen / webcam stream.
 □ Weaponized Pipeline Evasion: Replace Donut stub / CreateRemoteThread with Early Bird APC or direct syscalls to bypass behavioral detection.
 
-### ⚠️ Disclaimer
+## ⚠️ Disclaimer
 This project is for educational, research, and authorized testing purposes only. All testing is performed in an isolated lab environment. Do not use against systems you do not own or have explicit written permission to test.
