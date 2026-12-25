@@ -1,4 +1,4 @@
-# Custom Reverse Shell C2 Agent And Defender11 Bypass Framework Written With C/C++
+# Custom Reverse Shell C2 Agent And Defender11 Bypass Framework Written With C/C++/Python
 
 ![C++](https://img.shields.io/badge/Language-C%2B%2B-blue)
 ![C](https://img.shields.io/badge/Language-C-lightgrey)
