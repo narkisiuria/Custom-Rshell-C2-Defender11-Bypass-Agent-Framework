@@ -82,6 +82,8 @@ Required libraries:
 
 -static — standalone executable
 
+-lwinmm — needed for record library 
+
 ### 3. Start the Listener (Kali)
 Use listener.py instead of raw nc so binary transfers (screenshots) don't corrupt the terminal:
 
