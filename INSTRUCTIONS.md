@@ -40,6 +40,8 @@ Required libraries:
 
 -static: Standalone executable with no external MinGW DLL dependencies
 
+-lwinmm: needed for record library
+
 ## 🎧 Step 3: Start the Custom Listener (Kali)
 Do not use raw nc if you plan to use screenshot (binary BMP transfer will corrupt the terminal). Use the included listener.py:
 
