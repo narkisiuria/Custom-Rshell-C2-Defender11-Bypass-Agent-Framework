@@ -12,6 +12,9 @@ git commit -m "%~1"
 REM push; if it fails (remote ahead), pull then push
 git push
 if errorlevel 1 (
+    echo encountered merge conflict. pulling...
     git pull --no-rebase
     git push
 )
+
+echo done.
