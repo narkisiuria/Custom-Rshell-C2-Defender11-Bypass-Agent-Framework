@@ -3,8 +3,8 @@ try:
     import socket
     import os
 
-    HOST = "0.0.0.0"
-    PORT = 5555
+    HOST = "0.0.0.0" # change this
+    PORT = 5555 # change this
 
     def main():
         srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
