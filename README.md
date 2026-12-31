@@ -84,6 +84,8 @@ Required libraries:
 
 -lwinmm — needed for record library 
 
+-lshell32 — needed for shellexec calls
+
 ### 3. Start the Listener (Kali)
 Use listener.py instead of raw nc so binary transfers (screenshots) don't corrupt the terminal:
 
